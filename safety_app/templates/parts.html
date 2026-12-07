@@ -1,0 +1,23 @@
+{% macro select(name, label, options, current='', placeholder='Все', required=False) %}
+  <label>{{ label }}
+    <select name="{{ name }}" {% if required %}required{% endif %}>
+      <option value="">{{ placeholder }}</option>
+      {% for option in options %}
+      <option value="{{ option.value }}" {% if current|string == option.value|string %}selected{% endif %}>{{ option.label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+
+{% macro badge(code, statuses) %}
+  <span class="badge badge-{{ code }}">{{ statuses[code] }}</span>
+{% endmacro %}
+
+{% macro error_message(message) %}
+  {% if message %}<p class="notice error" role="alert">{{ message }}</p>{% endif %}
+{% endmacro %}
+
+{% macro date_inputs(filters, required=False) %}
+  <label>Дата с<input type="date" name="start" value="{{ filters.get('start', '') }}" {% if required %}required{% endif %}></label>
+  <label>Дата по<input type="date" name="end" value="{{ filters.get('end', '') }}" {% if required %}required{% endif %}></label>
+{% endmacro %}

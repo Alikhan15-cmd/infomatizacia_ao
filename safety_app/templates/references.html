@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Справочники</h1><p>Данные, которые используются при регистрации инструктажей.</p></div>
+  <a class="button" href="{{ url_for('references.catalog_form', name=name) }}">{{ 'Добавить сотрудника' if name == 'employees' else 'Добавить запись' }}</a>
+</header>
+<nav class="tabs" aria-label="Справочники">
+  {% for key, directory in directories.items() %}
+  <a href="{{ url_for('references.catalog', name=key) }}" {% if name == key %}aria-current="page"{% endif %}>{{ directory.title }}</a>
+  {% endfor %}
+</nav>
+<section class="panel results">
+  <div class="result-heading"><h2>{{ settings.title }}</h2><p>Записей: {{ items|length }}</p></div>
+  {% if items %}
+  <div class="table-scroll"><table>
+    <thead><tr>{% for header in settings.headers %}<th>{{ header }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        {% for column in settings.columns %}
+        <td>{{ item[column]|date_ru if column == 'appointment_date' else (item[column] if item[column] is not none else '—') }}</td>
+        {% endfor %}
+        <td><a href="{{ url_for('references.catalog_form', name=name, item_id=item[settings.key]) }}">Редактировать</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">В справочнике пока нет записей.</p>{% endif %}
+</section>
+{% endblock %}

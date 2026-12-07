@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.atomka-demo.json
+.atomka-demo-data/
+*.docx
+*.pdf
+*.pptx
+*.zip

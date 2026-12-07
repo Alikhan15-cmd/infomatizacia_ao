@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'parts.html' import badge, error_message, select %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>{{ title }}</h1><p>Проверка актуальных отметок действующих сотрудников.</p></div>
+</header>
+<form class="panel filters" method="get" aria-label="Параметры контроля">
+  <div class="filter-grid short-grid">
+    {{ select('type', 'Вид инструктажа', types, filters.get('type', ''), 'Выберите', required=True) }}
+    {{ select('department', 'Подразделение', departments, filters.get('department', '')) }}
+    <label class="check"><input type="checkbox" name="problems" value="1" {% if filters.get('problems') == '1' %}checked{% endif %}>Только задолженности</label>
+  </div>
+  <div class="actions"><button class="button" type="submit">Проверить</button></div>
+</form>
+{{ error_message(error) }}
+{% if items is not none %}
+<div class="counts" aria-label="Итоги проверки">
+  {% for key, label in statuses.items() %}
+  <div class="panel count"><strong>{{ counts[key] }}</strong>{{ badge(key, statuses) }}</div>
+  {% endfor %}
+</div>
+<section class="panel results">
+  <div class="result-heading"><h2>Результаты контроля</h2><p>Сотрудников: {{ items|length }}</p></div>
+  {% if items %}
+  <div class="table-scroll"><table>
+    <thead><tr><th>Сотрудник</th><th>Подразделение</th><th>Последнее прохождение</th><th>Следующий срок</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td><strong>{{ item.employee_name }}</strong><small>Таб. № {{ item.tab_number }}</small></td>
+        <td>{{ item.department_name }}</td><td class="date">{{ item.last_passed|date_ru }}</td>
+        <td class="date">{{ item.next_due_date|date_ru }}</td><td>{{ badge(item.control_status, statuses) }}</td>
+        <td><a href="{{ url_for('briefings.journal', employee=item.id_employee) }}">История</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="empty">Сотрудники по заданным условиям не найдены.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

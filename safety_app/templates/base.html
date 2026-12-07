@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ title }} · Система учёта инструктажей по технике безопасности</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{{ 'authenticated' if g.user else 'guest' }}">
+  {% if g.user %}
+  {% set section = request.blueprint %}
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('briefings.journal') }}"><span class="brand-mark" aria-hidden="true">✓</span>Система учёта инструктажей по технике безопасности</a>
+    <nav aria-label="Разделы системы">
+      <a href="{{ url_for('briefings.journal') }}" {% if section == 'briefings' %}aria-current="page"{% endif %}>Журнал</a>
+      {% if g.user.role_name == 'engineer' %}
+      <a href="{{ url_for('references.start') }}" {% if section == 'references' %}aria-current="page"{% endif %}>Справочники</a>
+      {% endif %}
+      {% if g.user.role_name in ['engineer', 'manager'] %}
+      <a href="{{ url_for('monitoring.index') }}" {% if section == 'monitoring' %}aria-current="page"{% endif %}>Контроль сроков</a>
+      <a href="{{ url_for('reports.index') }}" {% if section == 'reports' %}aria-current="page"{% endif %}>Отчёты</a>
+      {% endif %}
+    </nav>
+    <div class="account">
+      <strong>{{ g.user.full_name }}</strong>
+      <span>{{ g.user.role_label }}</span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="logout" type="submit">Выйти</button>
+      </form>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="{{ 'workspace' if g.user else 'guest-main' }}">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from 'parts.html' import date_inputs, error_message, select %}
+{% block content %}
+<header class="page-heading"><h1>{{ title }}</h1></header>
+<nav class="tabs" aria-label="Виды отчётов">
+  {% for key, report in reports.items() %}
+  <a href="{{ url_for('reports.index', kind=key) }}" {% if kind == key %}aria-current="page"{% endif %}>{{ report.title }}</a>
+  {% endfor %}
+</nav>
+<form class="panel filters" method="get" aria-label="Параметры отчёта">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="show" value="1">
+  <div class="filter-grid short-grid">
+    {% if kind == 'period' %}{{ date_inputs(filters, required=True) }}{% endif %}
+    {{ select('department', 'Подразделение', departments, filters.get('department', '')) }}
+    {{ select('type', 'Вид инструктажа', types, filters.get('type', ''), 'Выберите' if kind == 'problems' else 'Все', required=(kind == 'problems')) }}
+    {% if kind == 'period' %}{{ select('status', 'Отметка', marks, filters.get('status', '')) }}{% endif %}
+  </div>
+  <div class="actions"><button class="button" type="submit">Сформировать отчёт</button></div>
+</form>
+{{ error_message(error) }}
+{% if values is not none %}
+<section class="panel results">
+  <div class="result-heading">
+    <div><h2>{{ reports[kind].title }}</h2><p>Строк: {{ values|length }}</p></div>
+    <div class="actions">
+      <a class="button secondary" href="{{ csv_url }}">Скачать CSV</a>
+      <a class="button secondary" href="{{ pdf_url }}">Скачать PDF</a>
+    </div>
+  </div>
+  {% if values %}
+  <div class="table-scroll"><table>
+    <thead><tr>{% for label in columns.values() %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for values_row in values %}<tr>{% for value in values_row %}<td>{{ value if value != '' else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">По выбранным условиям строки не найдены.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

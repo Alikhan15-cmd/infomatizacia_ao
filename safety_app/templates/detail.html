@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'parts.html' import badge %}
+{% block content %}
+<a class="back" href="{{ url_for('briefings.journal') }}">← К журналу</a>
+<header class="page-heading">
+  <div><h1>{{ title }}</h1><p>Запись № {{ item.id_record }}</p></div>
+  {% if can_edit %}<a class="button" href="{{ url_for('briefings.record_form', record_id=item.id_record) }}">Редактировать</a>{% endif %}
+</header>
+<section class="panel compact">
+  <dl class="details">
+    <div><dt>Сотрудник</dt><dd>{{ item.employee_name }} · Таб. № {{ item.tab_number }}</dd></div>
+    <div><dt>Подразделение</dt><dd>{{ item.department_name }}</dd></div>
+    <div><dt>Вид инструктажа</dt><dd>{{ item.type_name }}</dd></div>
+    <div><dt>Дата проведения</dt><dd>{{ item.briefing_date|date_ru }}</dd></div>
+    <div><dt>Инструктирующий</dt><dd>{{ item.instructor_name }} · {{ item.instructor_position }}</dd></div>
+    <div><dt>Приказ о назначении</dt><dd>{{ item.appointment_order }}</dd></div>
+    <div><dt>Отметка</dt><dd>{{ badge(item.status, statuses) }}</dd></div>
+    <div><dt>Контроль</dt><dd>{{ badge(item.control_status, statuses) }}</dd></div>
+    <div><dt>Следующий срок</dt><dd>{{ item.next_due_date|date_ru }}</dd></div>
+    <div><dt>Примечание</dt><dd>{{ item.notes or '—' }}</dd></div>
+  </dl>
+  <a href="{{ url_for('briefings.journal', employee=item.id_employee) }}">Показать историю сотрудника</a>
+</section>
+{% endblock %}

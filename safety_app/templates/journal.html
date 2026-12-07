@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'parts.html' import badge, date_inputs, error_message, select %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <h1>{{ title }}</h1>
+    <p>Записи о прохождении инструктажей сотрудниками.</p>
+  </div>
+  {% if can_edit %}
+  <div class="actions">
+    {% if g.user.role_name == 'engineer' %}
+    <a class="button secondary" href="{{ url_for('references.catalog_form', name='employees') }}">Добавить сотрудника</a>
+    {% endif %}
+    <a class="button" href="{{ url_for('briefings.record_form') }}">Зарегистрировать инструктаж</a>
+  </div>
+  {% endif %}
+</header>
+
+<form class="panel filters" aria-label="Фильтры журнала" method="get">
+  {% if filters.get('employee') %}<input type="hidden" name="employee" value="{{ filters.get('employee') }}">{% endif %}
+  <div class="filter-grid">
+    <label>ФИО сотрудника<input type="search" name="name" maxlength="150" value="{{ filters.get('name', '') }}" placeholder="Фамилия или ФИО"></label>
+    {{ select('department', 'Подразделение', departments, filters.get('department', '')) }}
+    {{ select('type', 'Вид инструктажа', types, filters.get('type', '')) }}
+    {{ select('status', 'Отметка', marks, filters.get('status', '')) }}
+    {{ date_inputs(filters) }}
+  </div>
+  <div class="actions"><button class="button" type="submit">Применить</button><a class="button secondary" href="{{ url_for('briefings.journal') }}">Сбросить</a></div>
+</form>
+{{ error_message(error) }}
+<section class="panel results">
+  <div class="result-heading">
+    <h2>{{ 'История сотрудника' if filters.get('employee') else 'Записи журнала' }}</h2>
+    {% if not error %}<p>Записей: {{ items|length }}</p>{% endif %}
+  </div>
+  {% if items %}
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Сотрудник</th><th>Подразделение</th><th>Вид инструктажа</th><th>Дата</th><th>Отметка</th><th>Контроль</th><th></th></tr></thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><strong>{{ item.employee_name }}</strong><small>Таб. № {{ item.tab_number }}</small></td>
+          <td>{{ item.department_name }}</td><td>{{ item.type_name }}</td>
+          <td class="date">{{ item.briefing_date|date_ru }}</td>
+          <td>{{ badge(item.status, statuses) }}</td><td>{{ badge(item.control_status, statuses) }}</td>
+          <td><a href="{{ url_for('briefings.detail', record_id=item.id_record) }}" aria-label="Открыть запись {{ item.id_record }}">Открыть</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif not error %}
+  <p class="empty">Записи не найдены.</p>
+  {% endif %}
+</section>
+{% endblock %}

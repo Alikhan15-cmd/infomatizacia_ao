@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'parts.html' import error_message %}
+{% block content %}
+<section class="login-panel">
+  <div class="brand-mark" aria-hidden="true">✓</div>
+  <h1>Система учёта инструктажей по технике безопасности</h1>
+  <p>Войдите, чтобы открыть электронный журнал.</p>
+  {{ error_message(error) }}
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Логин<input name="username" autocomplete="username" maxlength="100" required autofocus></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+    <button class="button" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}
